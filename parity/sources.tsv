@@ -1,0 +1,5 @@
+# rust file	package	upstream path	reference
+crates/psr-http-client/src/client.rs	psr/http-client	src/ClientInterface.php	bb5906edc1c324c9a05aa0873d40117941e5fa90
+crates/psr-http-client/src/client_exception.rs	psr/http-client	src/ClientExceptionInterface.php	bb5906edc1c324c9a05aa0873d40117941e5fa90
+crates/psr-http-client/src/network_exception.rs	psr/http-client	src/NetworkExceptionInterface.php	bb5906edc1c324c9a05aa0873d40117941e5fa90
+crates/psr-http-client/src/request_exception.rs	psr/http-client	src/RequestExceptionInterface.php	bb5906edc1c324c9a05aa0873d40117941e5fa90
