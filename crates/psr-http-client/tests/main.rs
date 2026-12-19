@@ -65,13 +65,13 @@ impl MemoryStream {
 }
 
 impl StreamInterface for MemoryStream {
-    fn to_php_string(&self) -> PhpString {
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
         let mut buffer = self.buffer();
         if buffer.closed {
-            return PhpString::from("");
+            return Err(runtime("Stream is detached"));
         }
         buffer.position = buffer.bytes.len();
-        PhpString::from(buffer.bytes.clone())
+        Ok(PhpString::from(buffer.bytes.clone()))
     }
 
     fn close(&self) -> Result<(), Thrown> {
@@ -684,7 +684,7 @@ impl ClientInterface for Client {
         };
         let mut echo = request.get_method().to_vec();
         echo.push(b' ');
-        echo.extend_from_slice(&request.get_body().to_php_string());
+        echo.extend_from_slice(&request.get_body().to_php_string().unwrap());
         Ok(Response {
             message: Message {
                 body: MemoryStream::shared(&echo),
@@ -722,7 +722,7 @@ fn send_request_returns_the_response() {
     assert_eq!(
         (
             response.get_status_code(),
-            response.get_body().to_php_string()
+            response.get_body().to_php_string().unwrap()
         ),
         (200, PhpString::from("POST body"))
     );
