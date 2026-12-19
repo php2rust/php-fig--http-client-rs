@@ -74,18 +74,19 @@ impl StreamInterface for MemoryStream {
         PhpString::from(buffer.bytes.clone())
     }
 
-    fn close(&self) {
+    fn close(&self) -> Result<(), Thrown> {
         self.buffer().closed = true;
+        Ok(())
     }
 
     fn detach(&self) -> Option<Resource> {
-        self.close();
+        self.buffer().closed = true;
         None
     }
 
-    fn get_size(&self) -> Option<i64> {
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
         let buffer = self.buffer();
-        (!buffer.closed).then(|| i64::try_from(buffer.bytes.len()).unwrap())
+        Ok((!buffer.closed).then(|| i64::try_from(buffer.bytes.len()).unwrap()))
     }
 
     fn tell(&self) -> Result<i64, Thrown> {
