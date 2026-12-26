@@ -21,9 +21,9 @@
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::{error, fmt};
 
-use php_value::stream::Resource;
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
-use psr_http_client::{
+use php2rs_compatibility_tools::value::stream::Resource;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_php_fig_http_client::{
     ClientExceptionInterface, ClientInterface, NetworkExceptionInterface, RequestExceptionInterface,
 };
 use psr_http_message::{
@@ -65,27 +65,28 @@ impl MemoryStream {
 }
 
 impl StreamInterface for MemoryStream {
-    fn to_php_string(&self) -> PhpString {
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
         let mut buffer = self.buffer();
         if buffer.closed {
-            return PhpString::from("");
+            return Err(runtime("Stream is detached"));
         }
         buffer.position = buffer.bytes.len();
-        PhpString::from(buffer.bytes.clone())
+        Ok(PhpString::from(buffer.bytes.clone()))
     }
 
-    fn close(&self) {
+    fn close(&self) -> Result<(), Thrown> {
         self.buffer().closed = true;
+        Ok(())
     }
 
     fn detach(&self) -> Option<Resource> {
-        self.close();
+        self.buffer().closed = true;
         None
     }
 
-    fn get_size(&self) -> Option<i64> {
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
         let buffer = self.buffer();
-        (!buffer.closed).then(|| i64::try_from(buffer.bytes.len()).unwrap())
+        Ok((!buffer.closed).then(|| i64::try_from(buffer.bytes.len()).unwrap()))
     }
 
     fn tell(&self) -> Result<i64, Thrown> {
@@ -245,17 +246,17 @@ impl UriInterface for SimpleUri {
         .shared())
     }
 
-    fn with_user_info(&self, user: &[u8], password: Option<&[u8]>) -> Uri {
+    fn with_user_info(&self, user: &[u8], password: Option<&[u8]>) -> Result<Uri, Thrown> {
         let mut user_info = user.to_vec();
         if let Some(password) = password.filter(|p| !p.is_empty() && !user.is_empty()) {
             user_info.push(b':');
             user_info.extend_from_slice(password);
         }
-        Self {
+        Ok(Self {
             user_info,
             ..self.clone()
         }
-        .shared()
+        .shared())
     }
 
     fn with_host(&self, host: &[u8]) -> Result<Uri, Thrown> {
@@ -407,10 +408,10 @@ macro_rules! message {
                 self.message.version.clone()
             }
 
-            fn with_protocol_version(&self, version: &[u8]) -> Self {
+            fn with_protocol_version(&self, version: &[u8]) -> Result<Self, Thrown> {
                 let mut copy = self.clone();
                 copy.message.version = version.into();
-                copy
+                Ok(copy)
             }
 
             fn get_headers(&self) -> Headers {
@@ -527,11 +528,11 @@ impl RequestInterface for Request {
         target.into()
     }
 
-    fn with_request_target(&self, request_target: &[u8]) -> Self {
-        Self {
+    fn with_request_target(&self, request_target: &[u8]) -> Result<Self, Thrown> {
+        Ok(Self {
             target: Some(request_target.into()),
             ..self.clone()
-        }
+        })
     }
 
     fn get_method(&self) -> PhpString {
@@ -552,12 +553,12 @@ impl RequestInterface for Request {
         Arc::clone(&self.uri)
     }
 
-    fn with_uri(&self, uri: Uri, preserve_host: bool) -> Self {
-        Self {
+    fn with_uri(&self, uri: Uri, preserve_host: bool) -> Result<Self, Thrown> {
+        Ok(Self {
             uri,
             ..self.clone()
         }
-        .with_uri_host(preserve_host)
+        .with_uri_host(preserve_host))
     }
 }
 
@@ -683,7 +684,7 @@ impl ClientInterface for Client {
         };
         let mut echo = request.get_method().to_vec();
         echo.push(b' ');
-        echo.extend_from_slice(&request.get_body().to_php_string());
+        echo.extend_from_slice(&request.get_body().to_php_string().unwrap());
         Ok(Response {
             message: Message {
                 body: MemoryStream::shared(&echo),
@@ -721,7 +722,7 @@ fn send_request_returns_the_response() {
     assert_eq!(
         (
             response.get_status_code(),
-            response.get_body().to_php_string()
+            response.get_body().to_php_string().unwrap()
         ),
         (200, PhpString::from("POST body"))
     );

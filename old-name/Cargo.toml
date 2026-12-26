@@ -1,0 +1,13 @@
+[package]
+name = "psr-http-client"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-php-fig-http-client; use that crate instead"
+
+[dependencies]
+php2rs-php-fig-http-client = { path = "../crates/psr-http-client", default-features = false }
+
+[lints]
+workspace = true

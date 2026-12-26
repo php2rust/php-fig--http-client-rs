@@ -21,6 +21,9 @@ documented scope.
 
 An unofficial Rust port of [psr/http-client](https://github.com/php-fig/http-client) 1.0.3 (PSR-18), the client interface that symfony/http-client's `Psr18Client` implements and whose exception interfaces guzzlehttp/guzzle implements. It builds on [php-fig--http-message-rs](https://github.com/php2rust/php-fig--http-message-rs). The upstream revision is pinned in `parity/packages.tsv`; the [crate README](crates/psr-http-client/README.md) lists its contract.
 
+The differences from PHP, with their reasons and tests, are in
+[docs/differences.md](docs/differences.md).
+
 ## Checks
 
 There is no hosted CI. Run every gate locally, from any directory:
