@@ -74,12 +74,28 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
-name = "php2rust-value"
+name = "php2rs-compatibility-tools"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#3aebaafd6b981097909dd89b073db0b40e090801"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#64ae3a862ce7234a4c480b92d72293182657402c"
 dependencies = [
  "getrandom",
  "jiff",
+]
+
+[[package]]
+name = "php2rs-php-fig-http-client"
+version = "0.1.0+1.0.3"
+dependencies = [
+ "php2rs-compatibility-tools",
+ "php2rs-php-fig-http-message",
+]
+
+[[package]]
+name = "php2rs-php-fig-http-message"
+version = "0.1.0+2.0"
+source = "git+https://github.com/php2rust/php-fig--http-message-rs?branch=main#d91eaaa085275d7247ed3a29b0447ba27c392258"
+dependencies = [
+ "php2rs-compatibility-tools",
 ]
 
 [[package]]
@@ -110,16 +126,7 @@ dependencies = [
 name = "psr-http-client"
 version = "0.1.0"
 dependencies = [
- "php2rust-value",
- "psr-http-message",
-]
-
-[[package]]
-name = "psr-http-message"
-version = "0.1.0"
-source = "git+https://github.com/php2rust/php-fig--http-message-rs?branch=main#0b672e63dfb00ea48ae44a4d0bda418a49286055"
-dependencies = [
- "php2rust-value",
+ "php2rs-php-fig-http-client",
 ]
 
 [[package]]

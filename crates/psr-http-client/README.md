@@ -1,6 +1,6 @@
 # PSR-18 HTTP client interfaces
 
-Private workspace crate: a port of `psr/http-client` 1.0.3 (`bb5906ed`),
+A port of `psr/http-client` 1.0.3 (`bb5906ed`),
 the version symfony/http-client's Psr18Client tests install. MIT;
 psr/http-client copyright PHP Framework Interoperability Group. Unofficial.
 
