@@ -4,11 +4,39 @@
 
 _php2rust is an independent project. It is not affiliated with, or endorsed by, the authors of the original PHP software._
 
-# PSR-18 HTTP client interfaces
+# php2rs-php-fig-http-client
 
-A port of `psr/http-client` 1.0.3 (`bb5906ed`),
-the version symfony/http-client's Psr18Client tests install. MIT;
-psr/http-client copyright PHP Framework Interoperability Group. Unofficial.
+An unofficial Rust port of
+[psr/http-client](https://github.com/php-fig/http-client) 1.0.3: the PSR-18
+interfaces of an HTTP client and its errors as Rust traits.
+
+[Documentation](https://docs.rs/php2rs-php-fig-http-client) ·
+[Source](https://github.com/php2rust/php-fig--http-client-rs/tree/main/crates/psr-http-client) ·
+[Original PHP package](https://github.com/php-fig/http-client)
+
+```toml
+[dependencies]
+php2rs-php-fig-http-client = "0.1.0"
+php2rs-php-fig-http-message = "0.1.0"
+```
+
+```rust
+use php2rs_php_fig_http_client::ClientInterface;
+use php2rs_php_fig_http_message::{RequestInterface, ResponseInterface};
+
+/// Works with every client that has the PSR-18 interface.
+fn is_found<R: RequestInterface, C: ClientInterface<R>>(
+    client: &C,
+    request: &R,
+) -> Result<bool, C::Error> {
+    // A 404 answer is a response, not an error.
+    Ok(client.send_request(request)?.get_status_code() != 404)
+}
+```
+
+Not affiliated with or endorsed by PHP-FIG (the PHP Framework Interoperability
+Group). MIT, as the original: see LICENSE and LICENSE-UPSTREAM for the
+licenses and copyright notices.
 
 | Contract | Source | Evidence |
 |---|---|---|
